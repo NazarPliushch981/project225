@@ -1,0 +1,127 @@
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        Action showTime = () =>
+        {
+            Console.WriteLine("час: " + DateTime.Now.ToShortTimeString());
+        };
+
+        Action showDate = () =>
+        {
+            Console.WriteLine("Дата: " + DateTime.Now.ToShortDateString());
+        };
+
+        Action showDay = () =>
+        {
+            Console.WriteLine("День: " + DateTime.Now.DayOfWeek);
+        };
+
+        Func<double, double, double> triangleArea = (a, h) =>
+        {
+            return a * h / 2;
+        };
+
+        Func<double, double, double> rectangleArea = (a, b) =>
+        {
+            return a * b;
+        };
+
+        Predicate<double> isPositive = (x) =>
+        {
+            return x > 0;
+        };
+
+        showTime();
+        showDate();
+        showDay();
+
+        double tArea = triangleArea(5, 4);
+        Console.WriteLine("Площа трикутника: " + tArea);
+
+        double rArea = rectangleArea(6, 3);
+        Console.WriteLine("Площа прямокутник: " + rArea);
+
+        Console.WriteLine("Число: " + isPositive(10));
+    }
+}
+////////////////////////////////////
+
+using System;
+
+class CreditCard
+{
+    public string CardNumber;
+    public string Owner;
+    public string ExpDate;
+    public int Pin;
+    public double CreditLimit;
+    public double Money;
+
+    public event Action AddMoneyEvent;
+    public event Action SpendMoneyEvent;
+    public event Action CreditStartEvent;
+    public event Action LimitEvent;
+    public event Action PinChangeEvent;
+
+    public CreditCard(string number, string owner, string date, int pin, double limit)
+    {
+        CardNumber = number;
+        Owner = owner;
+        ExpDate = date;
+        Pin = pin;
+        CreditLimit = limit;
+        Money = 0;
+    }
+
+    public void AddMoney(double sum)
+    {
+        Money += sum;
+        AddMoneyEvent?.Invoke();
+    }
+
+    public void SpendMoney(double sum)
+    {
+        Money -= sum;
+        SpendMoneyEvent?.Invoke();
+
+        if (Money < 0)
+            CreditStartEvent?.Invoke();
+
+        if (Money <= -CreditLimit)
+            LimitEvent?.Invoke();
+    }
+
+    public void ChangePin(int newPin)
+    {
+        Pin = newPin;
+        PinChangeEvent?.Invoke();
+    }
+}
+
+class Program
+{
+    static void Main()
+    {
+        CreditCard card = new CreditCard(
+            "4525 7283 6723 2837",
+            "Артем Шевченко",
+            "10/28",
+            1234,
+            5000
+        );
+
+        card.AddMoneyEvent += () => Console.WriteLine("Рахунок поповнено");
+        card.SpendMoneyEvent += () => Console.WriteLine("Гроші витрачено");
+        card.CreditStartEvent += () => Console.WriteLine("Почато використання кредиту");
+        card.LimitEvent += () => Console.WriteLine("Досягнуто кредитного ліміту");
+        card.PinChangeEvent += () => Console.WriteLine("PIN змінено");
+
+        card.AddMoney(1000);
+        card.SpendMoney(1200);
+        card.SpendMoney(5000);
+        card.ChangePin(4321);
+    }
+}
